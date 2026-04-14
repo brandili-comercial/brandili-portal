@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Brandili · Portal Comercial</title>
+<style>
+:root{
+  --br:#971D37;--br2:#5E3327;--acc:#EF8C7A;
+  --dark:#5E3327;--surf:#D0CCBF;--card:#FFFFFF;--brd:#B8B4A7;
+  --txt:#3A2018;--muted:#7A6A60;--green:#2D6A4F;--red:#971D37;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--surf);color:var(--txt);min-height:100vh}
+
+/* ── LOGIN ── */
+#login-screen{
+  position:fixed;inset:0;z-index:1000;
+  background:linear-gradient(135deg,var(--dark) 0%,var(--br) 60%,var(--acc) 100%);
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .4s,visibility .4s;
+}
+#login-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.login-box{
+  background:var(--card);border-radius:12px;padding:40px 44px;width:100%;max-width:400px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.login-logo .mark{
+  width:42px;height:42px;background:var(--br);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;color:#fff;letter-spacing:-1px;
+}
+.login-logo .brand{display:flex;flex-direction:column}
+.login-logo .brand span:first-child{font-size:18px;font-weight:800;color:var(--dark);letter-spacing:.5px}
+.login-logo .brand span:last-child{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.login-title{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--muted);margin-bottom:24px}
+.lfield{margin-bottom:16px}
+.lfield label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:5px}
+.lfield input{
+  width:100%;border:1.5px solid var(--brd);border-radius:6px;
+  padding:10px 12px;font-size:13px;color:var(--txt);outline:none;
+  transition:border-color .15s;background:#faf9f7;
+}
+.lfield input:focus{border-color:var(--br)}
+.login-btn{
+  width:100%;background:var(--br);color:#fff;border:none;
+  border-radius:6px;padding:11px;font-size:13px;font-weight:700;
+  cursor:pointer;transition:background .15s,transform .1s;margin-top:4px;
+}
+.login-btn:hover{background:var(--br2);transform:translateY(-1px)}
+.login-err{
+  background:rgba(151,29,55,.1);border:1px solid rgba(151,29,55,.3);
+  border-radius:5px;padding:8px 12px;font-size:11px;color:var(--br);
+  font-weight:600;margin-top:12px;display:none;
+}
+.login-err.show{display:block}
+
+/* ── PORTAL ── */
+#portal{display:none}
+#portal.visible{display:block}
+
+.hdr{background:var(--dark);color:#fff;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--acc)}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.hdr-mark{width:34px;height:34px;background:var(--br);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;letter-spacing:-1px}
+.hdr-title{display:flex;flex-direction:column}
+.hdr-title span:first-child{font-size:16px;font-weight:800;letter-spacing:.5px}
+.hdr-title span:last-child{font-size:10px;color:rgba(255,255,255,.5);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.hdr-right{display:flex;align-items:center;gap:16px}
+.hdr-user{display:flex;align-items:center;gap:8px}
+.hdr-user .avatar{width:30px;height:30px;background:var(--br);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.hdr-user span{font-size:12px;color:rgba(255,255,255,.7);font-weight:600}
+.logout-btn{background:none;border:1px solid rgba(255,255,255,.2);border-radius:5px;color:rgba(255,255,255,.6);padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.logout-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+
+.portal-body{padding:28px 32px;max-width:1300px;margin:0 auto}
+
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--brd)}
+
+/* ── DASH CARDS ── */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:32px}
+
+.dash-card{
+  background:var(--card);border:1px solid var(--brd);border-radius:10px;
+  overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;
+  text-decoration:none;color:inherit;display:block;
+}
+.dash-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(94,51,39,.15)}
+.dash-card.disabled{opacity:.45;cursor:default;pointer-events:none}
+
+.dc-top{height:6px}
+.dc-top.crimson{background:linear-gradient(90deg,var(--br),var(--acc))}
+.dc-top.emerald{background:linear-gradient(90deg,#2D6A4F,#52b788)}
+.dc-top.sapphire{background:linear-gradient(90deg,#1d3557,#457b9d)}
+.dc-top.amber{background:linear-gradient(90deg,#9c6b00,#e9c46a)}
+.dc-top.violet{background:linear-gradient(90deg,#5a189a,#9d4edd)}
+
+.dc-body{padding:18px 20px}
+.dc-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.dc-icon.crimson{background:rgba(151,29,55,.1)}
+.dc-icon.emerald{background:rgba(45,106,79,.1)}
+.dc-icon.sapphire{background:rgba(29,53,87,.1)}
+.dc-icon.amber{background:rgba(156,107,0,.1)}
+.dc-icon.violet{background:rgba(90,24,154,.1)}
+
+.dc-name{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:4px}
+.dc-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.dc-meta{display:flex;align-items:center;justify-content:space-between}
+.dc-status{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px}
+.dc-status.live{background:rgba(45,106,79,.12);color:#2D6A4F}
+.dc-status.soon{background:rgba(156,107,0,.12);color:#9c6b00}
+.dc-status.draft{background:rgba(107,114,128,.12);color:#6b7280}
+.dc-arrow{font-size:16px;color:var(--muted);transition:transform .15s}
+.dash-card:hover .dc-arrow{transform:translateX(3px)}
+
+/* ── INFO BAR ── */
+.info-bar{
+  background:linear-gradient(135deg,var(--dark),var(--br));
+  border-radius:10px;padding:16px 22px;margin-bottom:32px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.info-bar .ib-item{display:flex;flex-direction:column}
+.info-bar .ib-item span:first-child{font-size:10px;color:rgba(255,255,255,.55);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.info-bar .ib-item span:last-child{font-size:15px;font-weight:700;color:#fff}
+.info-bar .ib-div{width:1px;background:rgba(255,255,255,.15);align-self:stretch}
+
+/* ── FOOTER ── */
+.portal-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.portal-footer span{font-size:10px;color:var(--muted);font-weight:600}
+
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="mark">B</div>
+      <div class="brand">
+        <span>Brandili</span>
+        <span>Portal Comercial</span>
+      </div>
+    </div>
+    <div class="login-title">Acesso Restrito</div>
+    <div class="login-sub">Somente equipe comercial autorizada.</div>
+    <div class="lfield">
+      <label>Usuário</label>
+      <input type="text" id="usr" placeholder="seu.nome" autocomplete="username" />
+    </div>
+    <div class="lfield">
+      <label>Senha</label>
+      <input type="password" id="pwd" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <button class="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-err" id="login-err">Usuário ou senha incorretos.</div>
+  </div>
+</div>
+
+<!-- ══ PORTAL ══ -->
+<div id="portal">
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-mark">B</div>
+      <div class="hdr-title">
+        <span>Brandili</span>
+        <span>Portal Comercial</span>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-user">
+        <div class="avatar" id="avatar-initials">?</div>
+        <span id="user-label">–</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="portal-body">
+
+    <!-- Info Bar -->
+    <div class="info-bar">
+      <div class="ib-item">
+        <span>Ano</span>
+        <span>2025</span>
+      </div>
+      <div class="ib-div"></div>
+      <div class="ib-item">
+        <span>Meta Faturamento</span>
+        <span>R$ 400 Mi</span>
+      </div>
+      <div class="ib-div"></div>
+      <div class="ib-item">
+        <span>Meta Margem Confecção</span>
+        <span>≥ 25%</span>
+      </div>
+      <div class="ib-div"></div>
+      <div class="ib-item">
+        <span>Foco Estratégico</span>
+        <span>Multimarcas · Positivação · Margem</span>
+      </div>
+    </div>
+
+    <!-- Dashboards Disponíveis -->
+    <div class="section-title">Dashboards Disponíveis</div>
+    <div class="dash-grid">
+
+      <!-- Clientes Diamante — LIVE -->
+      <a class="dash-card" href="dashboard_diamantes.html">
+        <div class="dc-top crimson"></div>
+        <div class="dc-body">
+          <div class="dc-icon crimson">💎</div>
+          <div class="dc-name">Clientes Diamante</div>
+          <div class="dc-desc">Análise da carteira premium: frequência, ticket médio, margem, classificação e alertas de risco.</div>
+          <div class="dc-meta">
+            <span class="dc-status live">● Disponível</span>
+            <span class="dc-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Em breve 1 -->
+      <div class="dash-card disabled">
+        <div class="dc-top emerald"></div>
+        <div class="dc-body">
+          <div class="dc-icon emerald">📍</div>
+          <div class="dc-name">Positivação & Cobertura</div>
+          <div class="dc-desc">Mapa de positivação por região, cidades sem presença e oportunidades de expansão.</div>
+          <div class="dc-meta">
+            <span class="dc-status soon">◌ Em breve</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Em breve 2 -->
+      <div class="dash-card disabled">
+        <div class="dc-top sapphire"></div>
+        <div class="dc-body">
+          <div class="dc-icon sapphire">📊</div>
+          <div class="dc-name">Pipeline & Forecast</div>
+          <div class="dc-desc">Funil de vendas, projeção de faturamento mensal e aderência às metas por gerência.</div>
+          <div class="dc-meta">
+            <span class="dc-status soon">◌ Em breve</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Em breve 3 -->
+      <div class="dash-card disabled">
+        <div class="dc-top amber"></div>
+        <div class="dc-body">
+          <div class="dc-icon amber">🔁</div>
+          <div class="dc-name">Reativação de Clientes</div>
+          <div class="dc-desc">Base inativa segmentada por tempo sem compra, potencial e canal. Priorização de ação.</div>
+          <div class="dc-meta">
+            <span class="dc-status soon">◌ Em breve</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Em breve 4 -->
+      <div class="dash-card disabled">
+        <div class="dc-top violet"></div>
+        <div class="dc-body">
+          <div class="dc-icon violet">🏷️</div>
+          <div class="dc-name">Mix & Margem por Canal</div>
+          <div class="dc-desc">Contribuição de margem por canal, produto e coleção. Diagnóstico de desconto médio.</div>
+          <div class="dc-meta">
+            <span class="dc-status soon">◌ Em breve</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Em breve 5 -->
+      <div class="dash-card disabled">
+        <div class="dc-top crimson"></div>
+        <div class="dc-body">
+          <div class="dc-icon crimson">👥</div>
+          <div class="dc-name">Performance da Equipe</div>
+          <div class="dc-desc">Resultados por representante e gerência: faturamento, positivação, desconto e meta.</div>
+          <div class="dc-meta">
+            <span class="dc-status soon">◌ Em breve</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="portal-footer">
+      <span>Brandili © 2025 · Portal Comercial Interno</span>
+      <span>Versão 1.0 · Acesso restrito</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── USUÁRIOS (adicione / remova aqui) ──────────────────────────────
+// { user: 'login', pass: 'senha', name: 'Nome Exibido', role: 'cargo' }
+const USERS = [
+  { user: 'leandro',   pass: 'brandili2025', name: 'Leandro',         role: 'Diretor Comercial' },
+  { user: 'gerente1',  pass: 'brandili2025', name: 'Gerente Vendas',   role: 'Gerência de Vendas' },
+  { user: 'digital',   pass: 'brandili2025', name: 'Gerente Digital',  role: 'Gerência Digital' },
+  { user: 'varejo',    pass: 'brandili2025', name: 'Gerente Varejo',   role: 'Gerência Varejo' },
+  { user: 'canais',    pass: 'brandili2025', name: 'Gerente Canais',   role: 'Gerência Canais' },
+  { user: 'malhas',    pass: 'brandili2025', name: 'Gerente Malhas',   role: 'Brandili Malhas' },
+];
+// ──────────────────────────────────────────────────────────────────
+
+const SESSION_KEY = 'bdl_portal_user';
+
+function doLogin(){
+  const u = document.getElementById('usr').value.trim().toLowerCase();
+  const p = document.getElementById('pwd').value;
+  const found = USERS.find(x => x.user === u && x.pass === p);
+  const err = document.getElementById('login-err');
+  if(!found){ err.classList.add('show'); return; }
+  err.classList.remove('show');
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(found));
+  showPortal(found);
+}
+
+function showPortal(user){
+  document.getElementById('login-screen').classList.add('hidden');
+  const portal = document.getElementById('portal');
+  portal.classList.add('visible');
+  document.getElementById('user-label').textContent = user.name + ' · ' + user.role;
+  const initials = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('avatar-initials').textContent = initials;
+}
+
+function doLogout(){
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('portal').classList.remove('visible');
+  document.getElementById('usr').value='';
+  document.getElementById('pwd').value='';
+}
+
+// Enter no login
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !document.getElementById('login-screen').classList.contains('hidden')){
+    doLogin();
+  }
+});
+
+// Checar sessão ao carregar
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = sessionStorage.getItem(SESSION_KEY);
+  if(saved){ try{ showPortal(JSON.parse(saved)); }catch(e){ sessionStorage.removeItem(SESSION_KEY); } }
+});
+</script>
+</body>
+</html>
